@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<title>Happy Birthday bby!</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(180deg, #87ceeb 0%, #a8d5a2 50%, #deb887 100%);
+  font-family: "Comic Sans MS", cursive, sans-serif;
+  perspective: 2000px;
+}
+
+
+.karte {
+  width: 600px;
+  height: 400px;
+  position: relative;
+  perspective: 2000px;
+}
+
+.innen {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  z-index: 0;
+  backface-visibility: hidden;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.innen h1 {
+  font-size: 3rem;
+  color: #2c6e49;
+  text-shadow: 2px 2px #a4e4b4;
+  margin-top: 20px;
+}
+
+#dino, #balloons {
+  position: absolute;
+  bottom: 20px;
+  width: 400px;
+  display: none;
+  transition: left 0.3s linear;
+}
+
+.vorderseite {
+  background: #7ed6a2;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: left;
+  transform: rotateY(0deg);
+  transition: transform 1s ease-in-out;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.vorderseite h2 {
+  font-family: 'Press Start 2P', monospace;
+  color: #fff;
+  font-size: 2.5rem;
+  text-shadow: 2px 2px #4a7856;
+}
+
+.vorderseite.offen {
+  transform: rotateY(-180deg);
+}
+
+/* Pulsierender Effekt */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+.happy-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 2.5rem;
+  color: #2c6e49;
+  text-shadow: 2px 2px #a4e4b4;
+  margin: 20px auto;     
+  text-align: center;   
+  display: block;
+}
+
+.happy-text.pulse {
+  animation: pulse 0.8s 4; 
+}
+
+/* Herzchen */
+.heart {
+  position: absolute;
+  font-size: 1.5rem;
+  color: #ff4b5c;
+  opacity: 0;
+  pointer-events: none;
+  animation: floatHeart 2s forwards;
+}
+
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-150px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Konfetti */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  opacity: 0.9;
+  pointer-events: none;
+  transform: rotate(0deg);
+  animation: floatConfetti 2s forwards;
+}
+
+@keyframes floatConfetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-200px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Typing effect */
+.typed-text {
+  font-family: 'Courier New', Courier, monospace;
+  color: #7ed6a2;
+  font-size: 2rem;
+  text-align: center;
+  padding-left: 20px;
+  padding-right: 20px;
+  position: absolute;    
+  bottom: 180px;         
+  left: 0;                
+}
+
+.typed-text::after {
+  content: '|';
+  animation: blink 0.7s infinite;
+}
+
+.cursor-off::after {
+  content: '';
+  animation: none;
+}
+
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="karte">
+  <div class="innen">
+    <img id="dino" src="img/Frame_Stand_121738.png" alt="Dino Animation">
+    <img id="balloons" src="img/Frame_Balloons_Only_011349.png" alt="Ballons">
+    <h1 class="happy-text" style="display:none;font-size: 1.5rem;">🎉 Happy Birthday! 🎉</h1>
+  </div>
+
+  <div class="vorderseite" id="vorderseite">
+    <h2>You made it!</h2>
+  </div>
+</div>
+
+<script>
+const vorderseite = document.getElementById("vorderseite");
+const dino = document.getElementById("dino");
+const balloons = document.getElementById("balloons");
+
+// Dino Frames
+const stand = "img/Frame_Stand_121738.png";
+const walk = "img/Frame_Walk_120616.png";
+const no_balloons = "img/Frame_No_Balloons1_011238.png";
+const no_balloons_smile = "img/Frame_No_Balloons_Smile_011129.png";
+
+vorderseite.addEventListener("click", () => {
+  vorderseite.classList.add("offen");
+  dino.style.display = "block";
+
+  let pos = 500;
+  const ziel = 100;
+  let frameToggle = false;
+
+  const laufIntervall = setInterval(() => {
+    pos -= 25;
+    dino.style.left = pos + "px";
+    dino.src = frameToggle ? walk : stand;
+    frameToggle = !frameToggle;
+
+    if(pos <= ziel){
+      clearInterval(laufIntervall);
+      pos = ziel;
+      dino.style.left = pos + "px";
+      dino.src = stand;
+
+      setTimeout(() => {
+        dino.src = no_balloons;
+        balloons.style.display = "block";
+        balloons.style.width = dino.offsetWidth + "px";
+
+        const dinoRect = dino.getBoundingClientRect();
+        const parentRect = dino.parentElement.getBoundingClientRect();
+        let balloonBottom = parentRect.bottom - dinoRect.top - dino.offsetHeight;
+        let balloonLeft = dino.offsetLeft;
+        balloons.style.bottom = balloonBottom + "px";
+        balloons.style.left = balloonLeft + "px";
+
+        let sway = 0;
+        let balloonSpeed = 0;
+
+        setTimeout(() => {
+          balloons.style.opacity = "1";
+          dino.src = no_balloons_smile;
+
+          const happyText = document.querySelector(".happy-text");
+          happyText.style.display = "block";
+          happyText.classList.add("pulse");
+
+          // Herzchen
+          function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.style.left = Math.random() * (window.innerWidth - 30) + "px";
+            heart.style.bottom = "100px";
+            heart.textContent = "❤️";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+          }
+          const heartInterval = setInterval(createHeart, 200);
+          setTimeout(() => clearInterval(heartInterval), 5000);
+
+          // Konfetti
+          function createConfetti() {
+            const confetti = document.createElement("div");
+            confetti.classList.add("confetti");
+            const karteRect = document.querySelector(".karte").getBoundingClientRect();
+            confetti.style.left = (karteRect.left + dino.offsetLeft + Math.random() * dino.offsetWidth) + "px";
+            confetti.style.bottom = (window.innerHeight - karteRect.bottom + 20) + "px";
+            confetti.style.backgroundColor = `hsl(${Math.random()*360}, 70%, 60%)`;
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 2000);
+          }
+          const confettiInterval = setInterval(createConfetti, 50);
+          setTimeout(() => clearInterval(confettiInterval), 3000);
+
+          // Ballons go up
+          const balloonInterval = setInterval(() => {
+            balloonBottom += balloonSpeed;
+            sway += 0.03;
+            balloons.style.bottom = balloonBottom + "px";
+            balloons.style.left = balloonLeft + Math.sin(sway) * 20 + "px";
+
+            if(balloonSpeed < 4) balloonSpeed += 0.01;
+            if(balloonBottom > 600) {
+              balloons.style.display = "none";
+              clearInterval(balloonInterval);
+            }
+          }, 30);
+
+          // Nach 5 Pulses (4*0.8s = 3,2s) Text tippen
+          setTimeout(() => {
+            happyText.style.display = "none";
+
+            const newText = document.createElement("h1");
+            newText.classList.add("typed-text");
+            document.querySelector(".innen").appendChild(newText);
+
+            typeText(newText, "My dearest hun bun! The smol dinosaur below shall be a reminder that you're the same as him! Old and (almost) dead. I still love you though. Happy Schlüpftag! <3", 120);
+          }, 4800);
+
+        }, 100);
+      }, 500);
+    }
+  }, 200);
+});
+
+// Typing-Funktion very fancy
+function typeText(element, text, delay = 100) {
+  element.textContent = '';
+  let i = 0;
+  const interval = setInterval(() => {
+  
+   element.style.fontSize = "25px";
+    element.textContent += text[i];
+    i++;
+    if(i >= text.length) {
+      clearInterval(interval);
+      // Remove the blinking cursor
+      element.classList.add('cursor-off');
+    }
+  }, delay);
+}
+
+</script>
+</body>
+</html>
